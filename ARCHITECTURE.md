@@ -2,7 +2,7 @@
 
 System design of Cotorra as it is in the code at `v1.6.2`. Decisions and their reasons are in the maintainers' private decision log; agent rules in [AGENTS.md](AGENTS.md).
 
-_Last updated: 2026-12-25T15:54:24+00:00 (renamed to Cotorra)_
+_Last updated: 2026-12-31T21:41:45+00:00 (fixed colours, whole-system file search)_
 
 ## 1. Components
 
@@ -26,7 +26,7 @@ _Last updated: 2026-12-25T15:54:24+00:00 (renamed to Cotorra)_
 
 | Component | Files | Responsibility |
 |---|---|---|
-| TUI | `main.go`, `app_context.go`, `ui_layout.go`, `ui_handler.go`, `ui_keybindings.go`, `ui_render.go`, `ui_helpers.go`, `ui_opener.go` | tview widgets, key bindings (cbind), rendering, help text, image viewer (`renderImage`), system opener (`openerCommand`, `startOpener`). `UiHandler` implements `messages.UiMessageHandler` and queues every update with `go ctx.App.QueueUpdateDraw` |
+| TUI | `main.go`, `app_context.go`, `ui_layout.go`, `ui_handler.go`, `ui_keybindings.go`, `ui_render.go`, `ui_helpers.go`, `ui_opener.go`, `ui_attach.go`, `file_search.go`, `ui_theme.go` | tview widgets, key bindings (cbind), rendering, help text, image viewer (`renderImage`), system opener (`openerCommand`, `startOpener`), attachment picker with whole-system `fd` search (`searchFiles`), colours independent of the terminal theme (`applyTheme`). `UiHandler` implements `messages.UiMessageHandler` and queues every update with `go ctx.App.QueueUpdateDraw` |
 | Session | `messages/session_manager.go`, `connection.go`, `partfiles.go` | `SessionManager`: event loop `runManager`, login and QR flow, reconnect with backoff, `getClient()`, root context cancelled first in `Shutdown`, startup sweep of leftover download temp files |
 | Events | `messages/event_handler.go`, `history_sync.go`, `chat_state.go`, `chat_view.go`, `delete_for_me.go`, `delete_chat.go` | Handle whatsmeow events (message, connected, disconnected, logged out, history sync, delete for me), store messages, keep the chat priority queue; the open chat shows messages from a view anchor (newest 200, `/more` adds 200) |
 | Commands | `messages/cmd_*.go`, `cmd_registry.go` | One handler per slash command; registry filled in `init()` |

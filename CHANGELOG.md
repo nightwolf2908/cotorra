@@ -2,12 +2,16 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are git tags (`vX.Y.Z`).
 
-_Last updated: 2026-12-25T16:10:20+00:00 (CI skips README-only changes)_
+_Last updated: 2026-12-31T21:46:16+00:00 (v1.7.0)_
 
 ## [Unreleased]
 
+## [1.7.0] - 2026-12-31
+
 ### Changed
 
+- The attachment picker searches the whole system from `/` with `fd` as you type. Matches in the open folder come first, then the home folder. Without `fd` it searches the open folder only. The confirmation also shows the folder of the file.
+- `[colors]` values can be `#rrggbb`, or `default` for the terminal's own colour.
 - CI does not run when `README.md` is the only file changed.
 - The project is now **Cotorra**, an independent project based on `PalWorks/whatscli` v1.6.6. The command is `cotorra` and the module path is `github.com/nightwolf2908/cotorra`. The config folder is still `~/.config/whatscli`, so an existing session and its history keep working.
 - The licence is AGPL-3.0-only. The commercial licence offered by PalWorks does not apply to this project and `LICENSE-COMMERCIAL.md` is removed.
@@ -19,6 +23,10 @@ _Last updated: 2026-12-25T16:10:20+00:00 (CI skips README-only changes)_
 - Choose a file with the Attach button or `Ctrl+o`. Filter by name and confirm the recipient before sending.
 
 - Paste PNG or JPEG screenshots into a chat on Linux with the configured paste shortcut. Enter sends the attachment and Esc discards it.
+
+### Fixed
+
+- Colours no longer depend on the terminal theme. Before, a theme that redefined black gave the whole window another background.
 
 ## [1.6.6] - 2026-10-31
 

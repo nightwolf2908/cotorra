@@ -145,6 +145,9 @@ func inputEntries(text string) []string {
 
 // setupCommandCompletion attaches the drop-down to the input field.
 func setupCommandCompletion(input *tview.InputField) {
+	input.SetAutocompleteStyles(tview.Styles.MoreContrastBackgroundColor,
+		tcell.StyleDefault.Foreground(tview.Styles.PrimaryTextColor).Background(tview.Styles.MoreContrastBackgroundColor),
+		selectedStyle())
 	input.SetAutocompleteFunc(inputEntries)
 	input.SetAutocompletedFunc(func(text string, index, source int) bool {
 		if source == tview.AutocompletedNavigate {

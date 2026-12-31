@@ -2,7 +2,7 @@
 
 How Cotorra is tested, and the live-account checklist that gates every release. The checklist is ROADMAP row 15 (Recurring).
 
-_Last updated: 2026-12-25T16:10:20+00:00 (CI skips README-only changes)_
+_Last updated: 2026-12-31T21:46:16+00:00 (v1.7.0)_
 
 ## 1. Commands
 
@@ -24,7 +24,7 @@ Last verified 2026-10-31 at `v1.6.2` (`ad7df87`): build, vet and `go test -race 
 
 ## 3. Test layout
 
-**Table T1: Test files (187 top-level tests at v1.6.6)**
+**Table T1: Test files (204 top-level tests at v1.7.0)**
 
 | File | Tests | Covers |
 |---|---|---|
@@ -53,6 +53,8 @@ Last verified 2026-10-31 at `v1.6.2` (`ad7df87`): build, vet and `go test -race 
 | `qrcode/qrcode_test.go` | 1 | Full quiet zone in rendered output |
 | `ui_render_test.go` | 10 | UI rendering helpers |
 | `ui_image_test.go` | 5 | `renderImage`: output, timeout, child holding stdout, viewer failure, refusals |
+| `ui_theme_test.go` | 2 | No drawn cell uses a colour that a terminal theme can change; hex and `default` colours |
+| `file_search_test.go` | 4 | `fd` arguments, ranking and limit, a real search (skipped without `fd`), missing `fd` |
 | `ui_opener_test.go` | 4 | `startOpener` start failure, no blocking and reaping, clean exit; target passed as one argument |
 | `ui_complete_test.go` | 9 | Command list matches the registry; drop-down entries, completed text, echo line and tag escaping; chat search query, matching and entries |
 | `version_test.go` | 1 | Version shown: injected tag, `go install` module version, `dev` |
@@ -126,7 +128,7 @@ Run before every tagged release (ROADMAP row 15). Runs so far are recorded in Ta
 | 34 | Welcome and help | Start Cotorra; press `Ctrl+g` (or `F1`, or enter `/help`), scroll, press `Esc` | The pane shows "Welcome to Cotorra" with five keys; the top bar shows the version, online or offline, and the main keys, with no battery figure; the help window lists every command and closes on `Esc`, focus back on the input |
 | 35 | Edited message | Send a message to "Message yourself" from the phone, then edit it on the phone | Cotorra shows the new text followed by `(edited)` |
 | 36 | Clipboard image (Linux) | In Message yourself, type a draft, copy a screenshot, press Ctrl+v then Esc. Paste again and press Enter. Repeat on Wayland and X11. | Esc discards the attachment. Enter sends one image to the selected chat. Both preserve the text draft. |
-| 37 | Attach a local file | In Message yourself, type a draft. Click Attach and filter for a PDF. Select it and cancel. Repeat with Ctrl+o and confirm. Try a JPEG from a subfolder. | The picker shows the filename and recipient. Cancel preserves the draft. The PDF arrives as a document and the JPEG as a photo. |
+| 37 | Attach a local file | In Message yourself, type a draft. Click Attach and search for a PDF stored outside the download folder. Select it and cancel. Repeat with Ctrl+o and confirm. Try a JPEG from a subfolder. | The picker shows the filename, folder and recipient. Cancel preserves the draft. The PDF arrives as a document and the JPEG as a photo. |
 | 38 | Delete a chat | With a test contact: open the chat, enter `/delete-chat`, press Enter (Cancel), then repeat and choose Delete. Repeat in a group before and after `/leave`, and in a chat the phone addresses by LID if you have one. Restart Cotorra | Cancel changes nothing. Delete removes the chat here and on the phone, and it stays gone after the restart. The group is refused until you leave it |
 
 **Table T3: Run record (copy one row per run)**
@@ -137,6 +139,7 @@ Run before every tagged release (ROADMAP row 15). Runs so far are recorded in Ta
 | 2026-10-31 | `v1.5.0-rc1` at `07f62c0` | Owner (QR scan) and Claude (headless driver) | Smoke run only: QR login, chat list, history sync, empty-chat skip, clean quit | Not run: 1 to 21 (full run above). 17: no `@lid` chats arrived, so no merge ran | Smoke run for v1.5.0 on a fresh test store, no messages sent. Login, chat list and full history sync worked (503 chats, 36,527 messages); no chat row without a time, unread count, pin or messages was stored; 141 one-to-one chats showing "New chat" all have a last-message time, so they are real chats whose messages were not synced. Store integrity check ok after quit |
 | 2026-10-31 | `v1.6.0-rc1` candidate at `d803e27` (local build) | Owner (QR scan, one phone delete) and Claude (headless driver) | 1; 2 (document download twice, `open`, `show`, `/url`); new checks: chat paging and `/more`, `/info` in a group, Delete for me, part-file sweep | Not run: 3 to 21 except the above. 17: no `@lid` chats arrived | Messages only to "Message yourself". Login and full sync (503 chats, 36,576 messages). A group with 2,067 messages opened with 200; three `/more` showed "Showing 800 of 2067 stored messages" and the status stayed visible. `/info` in a group answered (872 participants) without blocking. The same document downloaded twice gave one file, and `open` reused it. `show` rendered, `/url` reached the opener, no defunct processes. "Delete for me" on the phone removed the message and moved the chat preview back. Quitting during a video download left no `.part` file; a planted `.whatscli-123456.part` was removed at the next start while `.whatscli-abc.part` and `keep.part` stayed; reconnect needed no QR. Store integrity ok |
 | 2026-10-31 | `v1.6.2` release binary | Owner (daily use on own account) | Not a checklist run | Steps not tracked one by one | Owner used v1.6.2 after relinking, including the scroll bars and the chat list, and reported it works well. Recorded as feedback, not as a pass of steps 30 and 31 |
+| 2026-12-31 | v1.7.0 local build | Owner | Not a checklist run | Steps not tracked one by one | Owner tried the fixed colours and the file search and approved the release |
 
 ## 6. Before tagging
 

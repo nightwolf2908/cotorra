@@ -41,6 +41,7 @@ func main() {
 		return
 	}
 
+	applyTheme(terminalHasRGB())
 	ctx.App = tview.NewApplication()
 
 	sideBarWidth := config.Config.Ui.ChatSidebarWidth
@@ -48,18 +49,18 @@ func main() {
 	gridLayout.SetRows(1, 0, 1)
 	gridLayout.SetColumns(sideBarWidth, 0, sideBarWidth)
 	gridLayout.SetBorders(true)
-	gridLayout.SetBackgroundColor(tcell.ColorNames[config.Config.Colors.Background])
-	gridLayout.SetBordersColor(tcell.ColorNames[config.Config.Colors.Borders])
+	gridLayout.SetBackgroundColor(uiColor(config.Config.Colors.Background))
+	gridLayout.SetBordersColor(uiColor(config.Config.Colors.Borders))
 
 	cmdPrefix := config.Config.General.CmdPrefix
 	ctx.TopBar = tview.NewTextView()
 	ctx.TopBar.SetDynamicColors(true)
 	ctx.TopBar.SetScrollable(false)
 	ctx.TopBar.SetText(statusText(false))
-	ctx.TopBar.SetBackgroundColor(tcell.ColorNames[config.Config.Colors.Background])
+	ctx.TopBar.SetBackgroundColor(uiColor(config.Config.Colors.Background))
 	hintBar := tview.NewTextView().SetDynamicColors(true).SetScrollable(false).SetTextAlign(tview.AlignRight)
 	hintBar.SetText(hintText(config.Config.Keymap, cmdPrefix))
-	hintBar.SetBackgroundColor(tcell.ColorNames[config.Config.Colors.Background])
+	hintBar.SetBackgroundColor(uiColor(config.Config.Colors.Background))
 	topBar := tview.NewFlex().AddItem(ctx.TopBar, 0, 1, false).AddItem(hintBar, 0, 1, false)
 
 	ctx.TextView = tview.NewTextView().
@@ -69,15 +70,15 @@ func main() {
 		SetChangedFunc(func() {
 			ctx.App.Draw()
 		})
-	ctx.TextView.SetBackgroundColor(tcell.ColorNames[config.Config.Colors.Background])
-	ctx.TextView.SetTextColor(tcell.ColorNames[config.Config.Colors.Text])
+	ctx.TextView.SetBackgroundColor(uiColor(config.Config.Colors.Background))
+	ctx.TextView.SetTextColor(uiColor(config.Config.Colors.Text))
 
 	PrintHelp()
 
 	ctx.TextInput = tview.NewInputField()
-	ctx.TextInput.SetBackgroundColor(tcell.ColorNames[config.Config.Colors.Background])
-	ctx.TextInput.SetFieldBackgroundColor(tcell.ColorNames[config.Config.Colors.Background])
-	ctx.TextInput.SetFieldTextColor(tcell.ColorNames[config.Config.Colors.InputText])
+	ctx.TextInput.SetBackgroundColor(uiColor(config.Config.Colors.Background))
+	ctx.TextInput.SetFieldBackgroundColor(uiColor(config.Config.Colors.Background))
+	ctx.TextInput.SetFieldTextColor(uiColor(config.Config.Colors.InputText))
 	ctx.TextInput.SetDoneFunc(EnterCommand)
 	setupCommandCompletion(ctx.TextInput)
 	ctx.TextInput.SetInputCapture(func(event *tcell.EventKey) *tcell.EventKey {
@@ -136,6 +137,7 @@ func main() {
 	pages = tview.NewPages().AddPage("main", gridLayout, true, true)
 	ctx.App.SetRoot(pages, true)
 	ctx.App.EnableMouse(true)
+	ctx.App.SetBeforeDrawFunc(fillBackground)
 	ctx.App.SetAfterDrawFunc(drawScrollBars)
 	ctx.App.SetMouseCapture(scrollBarMouse)
 	ctx.App.SetFocus(ctx.TextInput)

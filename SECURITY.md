@@ -2,7 +2,7 @@
 
 Threat notes, controls and reporting for Cotorra. Rationale for each control is in the maintainers' private decision log (D9, D14, D15, D17); open hardening work is in [ROADMAP.md](ROADMAP.md) §3.2.
 
-_Last updated: 2026-12-25T15:54:24+00:00 (renamed to Cotorra)_
+_Last updated: 2026-12-31T21:41:45+00:00 (fixed colours, whole-system file search)_
 
 ## 1. What is trusted and what is not
 
@@ -18,6 +18,7 @@ Cotorra is a linked device of one WhatsApp account. Everything that arrives from
 | A repeat download reuses a recorded path that now points elsewhere | `messages.local_path` is reused only if `ResolveFileWithin` places it directly in the target folder as a regular file that is not a symlink; otherwise the normal sanitised download runs. Revoke clears `local_path` | `messages/cmd_message.go` `reusableLocalPath`, `messages/storage.go` | `local_path_test.go` |
 | Startup sweep deletes files it does not own | Only regular files named exactly `.whatscli-<digits>.part`, directly in the configured download and preview folders, are removed; symlinks, directories, other names and subfolders are left alone; the entry is re-checked with `Lstat` before removal | `messages/partfiles.go` | `partfiles_test.go` |
 | `show` renders a file outside the download or preview directory | `ResolveFileWithin`: file and directories are absolute and symlink-resolved; containment by `filepath.Rel`; sibling directories (`Downloads2`), `..`, the directory itself and blank config values are rejected | `messages/pathcheck.go`, `ui_render.go` `renderImage` | `TestResolveFileWithin` (13 cases) |
+| File search text read as an `fd` option | `fd` is exec'd without a shell; the query is literal text after `--` | `file_search.go` `fdArgs` | `TestFdArgs` |
 | Malicious link opened by `/url` | Only the first `http` or `https` URL with a host; trailing punctuation trimmed. The opener is exec'd without a shell (Linux, macOS) or through `rundll32` (Windows) | `messages/media.go` `firstURL`, `messages/cmd_message.go` `cmdURL`, `ui_opener.go` `openerCommand` | `TestFirstURL`, `TestCmdURL` |
 | Spoofed edit rewrites someone else's message | An edit applies only in the original message's chat and only from its sender (our own devices for our messages); revoked messages are never edited | `messages/edit_incoming.go` `editAllowed`, `storage.go` `UpdateMessageText` | `TestIncomingEdit_Refused` |
 | SQL injection | All user data uses placeholders; `addColumnIfMissing` builds SQL only from compile-time constants; search escapes `LIKE` wildcards | `messages/storage.go` | `storage_test.go` |

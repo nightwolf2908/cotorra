@@ -13,7 +13,7 @@
   Read and send WhatsApp messages from a terminal, with no browser. Connects as a linked device through <a href="https://github.com/tulir/whatsmeow">whatsmeow</a> and draws its interface with <a href="https://github.com/rivo/tview">tview</a>.
 </p>
 
-_Last updated: 2026-12-25T15:54:24+00:00 (renamed to Cotorra)_
+_Last updated: 2026-12-31T21:46:16+00:00 (v1.7.0)_
 
 ---
 
@@ -134,6 +134,7 @@ make run          # go run .
 
 ### Optional helpers
 
+- [`fd`](https://github.com/sharkdp/fd) (`fd` or `fdfind`) to search the whole system when attaching a file. Without it, only the open folder is searched.
 - `jp2a` or another command for inline images (`show_command`).
 - On Linux, install `wl-clipboard` for Wayland or `xclip` for X11 to paste screenshots. Open a chat, copy a PNG or JPEG image, and press `Ctrl+v` in Cotorra. Press `Enter` to send the image or `Esc` to discard it. Your typed text stays in the input. The shortcut follows the `pasteuser` key binding and requires the terminal to pass that key to Cotorra. `xsel` also supports text on X11.
 - `xdg-utils` (`xdg-open`) for `open` and `url` on Linux.
@@ -221,7 +222,7 @@ INI file, created with defaults on first run: `~/.config/whatscli/whatscli.confi
 | `[colors]` | `positive` | `green` |
 | `[colors]` | `negative` | `red` |
 
-`/colorlist` shows the available colour names.
+`/colorlist` shows the available colour names; `#rrggbb` values also work. Colours are fixed: the terminal theme does not change them. Set `background = default` to use the background of the terminal instead.
 
 </details>
 
@@ -253,7 +254,7 @@ While no chat is open, the message pane shows a short welcome with the five thin
 
 ### Working with attachments
 
-Click **Attach** beside the message field or press `Ctrl+o` in an open chat. The picker starts in the configured download folder when available. Type part of a name to filter the current folder. Use the arrow keys and `Enter`, or click an entry, to open a folder or select a file. Choose `../` to go up a folder. Check the filename and recipient, then press `Enter` or click **Send**. Use `Esc` or **Cancel** to return to your draft. PNG and JPEG files are sent as photos and other files as documents. You can send one file up to 100 MiB at a time.
+Click **Attach** beside the message field or press `Ctrl+o` in an open chat. The picker starts in the configured download folder when available. Type at least two characters of a name to search the whole system from `/` with `fd`; matches in the open folder come first, then your home folder, then the rest. Hidden files are skipped unless the search starts with a dot, and `/proc`, `/sys`, `/dev` and `/run/user` are never searched. Use the arrow keys and `Enter`, or click an entry, to open a folder or select a file. Choose `../` to go up a folder. Check the filename, folder and recipient, then press `Enter` or click **Send**. Use `Esc` or **Cancel** to return to your draft. PNG and JPEG files are sent as photos and other files as documents. You can send one file up to 100 MiB at a time.
 
 ```text
 Ctrl+w, highlight a PDF, press d   ->  [ -> /home/you/Downloads/report.pdf ]
@@ -398,7 +399,7 @@ cotorra/
 ├── main.go, app_context.go          # entry point, shared UI state
 ├── ui_layout.go, ui_handler.go      # layout, UiMessageHandler implementation
 ├── ui_keybindings.go, ui_render.go, ui_helpers.go, ui_opener.go
-├── ui_complete.go, ui_overlay.go, ui_scrollbar.go, ui_attach.go, ui_delete_chat.go, clipboard_image.go
+├── ui_complete.go, ui_overlay.go, ui_scrollbar.go, ui_attach.go, file_search.go, ui_theme.go, ui_delete_chat.go, clipboard_image.go
 ├── ui_*_test.go
 ├── messages/                        # business logic (no TUI dependency)
 │   ├── session_manager.go, connection.go, event_handler.go, history_sync.go, chat_state.go
@@ -427,7 +428,7 @@ make test    # go test -race ./...
 make vet     # go vet ./...
 ```
 
-198 top-level unit tests across the packages, using in-memory SQLite, a mock UI and fakes for downloads, LID mapping and group metadata. CI checks SPDX headers, then runs vet, build and `go test -race` on Go 1.26 and 1.27. Because nothing tests against real WhatsApp, a 38-step live-account checklist gates each release. Details: [TESTING.md](TESTING.md).
+204 top-level unit tests across the packages, using in-memory SQLite, a mock UI and fakes for downloads, LID mapping and group metadata. CI checks SPDX headers, then runs vet, build and `go test -race` on Go 1.26 and 1.27. Because nothing tests against real WhatsApp, a 38-step live-account checklist gates each release. Details: [TESTING.md](TESTING.md).
 
 ---
 
@@ -464,7 +465,7 @@ Short version: incoming "delete for everyone" requests are checked before they c
 
 The full backlog, with priorities and owner decisions, is in [ROADMAP.md](ROADMAP.md). Headlines (versions up to v1.6.6 are WhatsCLI releases):
 
-- New in Cotorra: delete chats with `/delete-chat`, pick files to attach with `Ctrl+o`, paste screenshots on Linux.
+- Shipped in v1.7.0, the first Cotorra release: colours that do not depend on the terminal theme, whole-system file search with `Ctrl+o`, delete chats with `/delete-chat`, paste screenshots on Linux.
 - Shipped in v1.6.0: chat paging and `/more`, non-blocking `/info`, `show` and `/url`, Delete for me, repeat downloads reuse the saved file, part-file sweep, SHA-pinned CI.
 - Shipped in v1.6.1: command drop-down on the input line, timestamped command echo, chats open at their latest message.
 - Shipped in v1.6.2: scroll bars with click and drag, a chat list that no longer jumps when clicked and keeps times visible.

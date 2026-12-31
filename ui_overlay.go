@@ -106,8 +106,8 @@ func welcomeText(km *config.Keymap, prefix string) string {
 func newOverlay(title string, width, height int) (tview.Primitive, *tview.TextView) {
 	v := tview.NewTextView().SetDynamicColors(true).SetScrollable(true).SetWordWrap(true)
 	v.SetBorder(true).SetTitle(" " + title + " ")
-	v.SetBackgroundColor(tcell.ColorNames[config.Config.Colors.Background])
-	v.SetBorderColor(tcell.ColorNames[config.Config.Colors.Positive])
+	v.SetBackgroundColor(uiColor(config.Config.Colors.Background))
+	v.SetBorderColor(uiColor(config.Config.Colors.Positive))
 	box := tview.NewFlex().
 		AddItem(nil, 0, 1, false).
 		AddItem(tview.NewFlex().SetDirection(tview.FlexRow).
@@ -145,6 +145,7 @@ func closeOverlay() {
 	}
 	pages.RemovePage(overlayName)
 	if overlayName == "attach" {
+		stopFileSearch()
 		pages.ShowPage("main")
 	}
 	overlayName, overlayView = "", nil

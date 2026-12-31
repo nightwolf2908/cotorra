@@ -2,7 +2,7 @@
 
 > Canonical instructions for every AI agent working in this repository (Claude Code, Gemini, Cursor, Copilot, Codex). `CLAUDE.md`, `GEMINI.md` and `.cursorrules` point here. Change rules here only.
 >
-> _Last updated: 2026-12-25T15:54:24+00:00 (renamed to Cotorra)_
+> _Last updated: 2026-12-31T21:41:45+00:00 (fixed colours, whole-system file search)_
 
 ## 1. Project
 
@@ -68,7 +68,8 @@ Two main packages plus two helpers. Full detail in ARCHITECTURE.md.
 ```
 main (root)   TUI: main.go, app_context.go, ui_layout.go, ui_handler.go,
               ui_keybindings.go, ui_render.go, ui_helpers.go, ui_opener.go,
-              ui_complete.go (command drop-down and echo), ui_scrollbar.go (scroll bars), ui_overlay.go (help window, welcome text, top bar), version.go
+              ui_complete.go (command drop-down and echo), ui_scrollbar.go (scroll bars), ui_overlay.go (help window, welcome text, top bar), ui_theme.go (fixed colours),
+              ui_attach.go (attachment picker), file_search.go (fd search), version.go
 messages/     business logic, WhatsApp connection, SQLite, commands
 config/       INI config with XDG paths (settings.go)
 qrcode/       ANSI QR rendering (qrcode.go)
@@ -141,7 +142,7 @@ To add a command:
 
 Message commands (`download`, `open`, `show`, `url`, `revoke`) take a message ID as the only parameter; the UI sends the highlighted message ID. The `info` key sends `info` without an ID and prints chat or group info.
 
-The configured paste key stages Linux clipboard images in memory for the selected chat. Enter confirms the upload and Esc discards the image. See `clipboard_image.go`. The Attach button and the `attach_file` shortcut open `ui_attach.go`. Confirmed file uploads use the displayed chat ID and run outside the command loop.
+The configured paste key stages Linux clipboard images in memory for the selected chat. Enter confirms the upload and Esc discards the image. See `clipboard_image.go`. The Attach button and the `attach_file` shortcut open `ui_attach.go`. The picker searches from `/` with `fd` (`file_search.go`), off the UI goroutine; `stopFileSearch` cancels it. Confirmed file uploads use the displayed chat ID and run outside the command loop.
 
 `/delete-chat` is caught in `EnterCommand` and opens a confirmation (`ui_delete_chat.go`); only the confirmation sends the `delete-chat` command with the open chat ID. Never send that command without asking the user.
 
@@ -168,6 +169,7 @@ The configured paste key stages Linux clipboard images in memory for the selecte
 - Document exported functions and types. Run `gofmt` on files you touch.
 - Table-driven tests preferred. Use `MockUiHandler`, in-memory SQLite, and seams (`mediaDownloader`, `lidMapperOverride`, `groupInfoOverride`, `webMessageParser`) instead of a live client.
 - Config access: `config.Config.Section.Field`.
+- UI colours: use `uiColor(name)` (`ui_theme.go`) or `tview.Styles`, never `tcell.ColorBlack` and the other palette constants, which terminal themes change (`TestThemeIgnoresTerminalPalette`).
 - Conventional commit prefixes (`feat:`, `fix:`, `chore:`, `docs:`, `ci:`, `style:`).
 
 ## 11. Common pitfalls

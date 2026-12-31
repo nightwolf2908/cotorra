@@ -19,7 +19,7 @@ func SetupLeftPane() *tview.Flex {
 	ctx.StatusTable.SetBorder(true)
 	ctx.StatusTable.SetTitle(" Status ")
 	ctx.StatusTable.SetTitleAlign(tview.AlignCenter)
-	ctx.StatusTable.SetBorderColor(tcell.ColorNames[config.Config.Colors.Borders])
+	ctx.StatusTable.SetBorderColor(uiColor(config.Config.Colors.Borders))
 
 	// 2. Chats Section
 	ctx.ChatTable = tview.NewTable()
@@ -27,7 +27,7 @@ func SetupLeftPane() *tview.Flex {
 	ctx.ChatTable.SetBorder(true)
 	ctx.ChatTable.SetTitle(" Chats ")
 	ctx.ChatTable.SetTitleAlign(tview.AlignCenter)
-	ctx.ChatTable.SetBorderColor(tcell.ColorNames[config.Config.Colors.Borders])
+	ctx.ChatTable.SetBorderColor(uiColor(config.Config.Colors.Borders))
 
 	// 3. Groups Section
 	ctx.GroupTable = tview.NewTable()
@@ -35,7 +35,7 @@ func SetupLeftPane() *tview.Flex {
 	ctx.GroupTable.SetBorder(true)
 	ctx.GroupTable.SetTitle(" Groups ")
 	ctx.GroupTable.SetTitleAlign(tview.AlignCenter)
-	ctx.GroupTable.SetBorderColor(tcell.ColorNames[config.Config.Colors.Borders])
+	ctx.GroupTable.SetBorderColor(uiColor(config.Config.Colors.Borders))
 
 	// Helper to update focus appearance (mutually exclusive)
 	setActiveTable := func(active *tview.Table) {
@@ -43,7 +43,7 @@ func SetupLeftPane() *tview.Flex {
 		for _, t := range tables {
 			if t == active {
 				t.SetSelectable(true, false)
-				t.SetSelectedStyle(tcell.StyleDefault.Reverse(true))
+				t.SetSelectedStyle(selectedStyle())
 			} else {
 				t.SetSelectable(false, false)
 				t.SetSelectedStyle(tcell.StyleDefault)

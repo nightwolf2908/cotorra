@@ -11,7 +11,6 @@ import (
 	"strings"
 	"time"
 
-	"github.com/gdamore/tcell/v2"
 	"github.com/nightwolf2908/cotorra/config"
 	"github.com/nightwolf2908/cotorra/messages"
 	"github.com/rivo/tview"
@@ -211,8 +210,8 @@ func RenderChatTable() {
 		// Color & Split
 		if conv.JID == messages.STATUSSUFFIX {
 			// Status
-			cell.SetTextColor(tcell.ColorYellow) // Distinct color
-			tsCell.SetTextColor(tcell.ColorDimGray)
+			cell.SetTextColor(uiColor("yellow")) // Distinct color
+			tsCell.SetTextColor(uiColor("dimgray"))
 			ctx.StatusTable.SetCell(sIdx, 0, cell)
 			ctx.StatusTable.SetCell(sIdx, 1, tsCell)
 			if conv.JID == selectedStatusJID {
@@ -221,8 +220,8 @@ func RenderChatTable() {
 			sIdx++
 		} else if strings.HasSuffix(conv.JID, messages.GROUPSUFFIX) {
 			// Group
-			cell.SetTextColor(tcell.ColorNames[config.Config.Colors.ListGroup])
-			tsCell.SetTextColor(tcell.ColorDimGray)
+			cell.SetTextColor(uiColor(config.Config.Colors.ListGroup))
+			tsCell.SetTextColor(uiColor("dimgray"))
 			ctx.GroupTable.SetCell(gIdx, 0, cell)
 			ctx.GroupTable.SetCell(gIdx, 1, tsCell)
 			if conv.JID == selectedGroupJID {
@@ -231,8 +230,8 @@ func RenderChatTable() {
 			gIdx++
 		} else {
 			// Contact
-			cell.SetTextColor(tcell.ColorNames[config.Config.Colors.ListContact])
-			tsCell.SetTextColor(tcell.ColorDimGray)
+			cell.SetTextColor(uiColor(config.Config.Colors.ListContact))
+			tsCell.SetTextColor(uiColor("dimgray"))
 			ctx.ChatTable.SetCell(cIdx, 0, cell)
 			ctx.ChatTable.SetCell(cIdx, 1, tsCell)
 			if conv.JID == selectedChatJID {

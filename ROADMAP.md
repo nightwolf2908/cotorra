@@ -6,7 +6,7 @@
 >
 > Timestamps are ISO 8601 to the second, with the offset. "Raised" dates for rows 1 to 25 are 2026-10-31, the date of the independent review (REVIEW-3, an agent report that is not stored in the repository) and of the residual-risk notes written with the fixes; git has no earlier commit for them.
 >
-> _Last updated: 2026-12-25T15:54:24+00:00 (renamed to Cotorra)_
+> _Last updated: 2026-12-31T21:46:16+00:00 (v1.7.0)_
 
 ## 0. North star: every open item, one row each
 
@@ -105,9 +105,10 @@ Orientation only; detail is in CHANGELOG.md.
 
 ## 2. Next up
 
-### 2.1 Status: v1.6.6 released (updated 2026-10-31T18:03:42+00:00)
+### 2.1 Status: v1.7.0 (updated 2026-12-31T21:46:16+00:00)
 
-- `v1.6.6` applies message edits and moves the help key to `Ctrl+g`. `v1.6.6-rc1` kept as a pre-release.
+- `v1.7.0` is the first Cotorra release: fixed colours under any terminal theme, whole-system file search when attaching, `/delete-chat`, clipboard images on Linux and the new name. The owner tried a local build and approved it; the full live checklist was not run and there was no release candidate.
+- v1.6.6: applies message edits and moves the help key to `Ctrl+g`. `v1.6.6-rc1` kept as a pre-release.
 - Next: rows 14 (needs an `@lid` chat on a live account), 35 and the deferred security rows.
 
 Earlier status, kept for the record:

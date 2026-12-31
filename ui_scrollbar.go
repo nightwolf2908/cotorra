@@ -95,7 +95,8 @@ func drawScrollBars(screen tcell.Screen) {
 	if overlayOpen() {
 		return // the panels are covered
 	}
-	style := tcell.StyleDefault.Foreground(tcell.ColorNames[config.Config.Colors.Borders]).Bold(true)
+	style := tcell.StyleDefault.Foreground(uiColor(config.Config.Colors.Borders)).
+		Background(uiColor(config.Config.Colors.Background)).Bold(true)
 	for _, p := range scrollPanels() {
 		start, length, ok := p.thumb()
 		if !ok {

@@ -3,11 +3,15 @@
 package main
 
 import (
+	"context"
+	"errors"
 	"fmt"
 	"os"
 	"path/filepath"
 	"strings"
+	"time"
 	"unicode"
+	"unicode/utf8"
 
 	"github.com/gdamore/tcell/v2"
 	"github.com/nightwolf2908/cotorra/config"
@@ -34,6 +38,16 @@ type attachmentPicker struct {
 	status  *tview.TextView
 }
 
+// cancelFileSearch stops the pending or running search; UI goroutine only.
+var cancelFileSearch context.CancelFunc
+
+func stopFileSearch() {
+	if cancelFileSearch != nil {
+		cancelFileSearch()
+		cancelFileSearch = nil
+	}
+}
+
 func openAttachmentPicker() {
 	if overlayOpen() {
 		return
@@ -49,7 +63,7 @@ func openAttachmentPicker() {
 	}
 	p := &attachmentPicker{
 		chat:   chat,
-		search: tview.NewInputField().SetLabel("Filter: "),
+		search: tview.NewInputField().SetLabel("Search: "),
 		list:   tview.NewList().ShowSecondaryText(false),
 		status: tview.NewTextView(),
 	}
@@ -109,7 +123,11 @@ func (p *attachmentPicker) openDir(path string) bool {
 	return false
 }
 
+// filter lists the matches in the open folder at once, then searches the whole
+// system.
 func (p *attachmentPicker) filter(query string) {
+	stopFileSearch()
+	text := strings.TrimSpace(query)
 	p.list.Clear()
 	parent := filepath.Dir(p.dir)
 	if query == "" && parent != p.dir {
@@ -128,19 +146,79 @@ func (p *attachmentPicker) filter(query string) {
 			p.list.AddItem(name, "", 0, func() { p.confirm(path) })
 		}
 	}
-	hint := "Type to filter   ↑/↓ to select   Enter to open"
+	if utf8.RuneCountInString(text) >= fileSearchMin {
+		p.status.SetText("Searching the whole system...")
+		p.searchSystem(text)
+		return
+	}
+	hint := "Type to search the whole system   ↑/↓ to select   Enter to open"
 	if p.list.GetItemCount() == 0 {
-		hint = "No matching files or folders"
+		hint = "No matching files or folders here; keep typing to search the whole system"
 	}
 	p.status.SetText(hint)
 }
 
+// searchSystem runs fd once typing pauses and adds its results to the list.
+// UI goroutine only; the search itself runs in its own goroutine.
+func (p *attachmentPicker) searchSystem(query string) {
+	search, cancel := context.WithCancel(context.Background())
+	cancelFileSearch = cancel
+	app, dir := ctx.App, p.dir
+	go func() {
+		select {
+		case <-search.Done():
+			return
+		case <-time.After(fileSearchDelay):
+		}
+		files, more, err := searchFiles(search, query, dir, config.GetHomeDir())
+		if search.Err() != nil {
+			return
+		}
+		app.QueueUpdateDraw(func() {
+			if search.Err() == nil { // still the current query
+				p.addFound(files, more, err)
+			}
+		})
+	}()
+}
+
+// addFound appends search results below the matches of the open folder.
+func (p *attachmentPicker) addFound(files []foundFile, more bool, err error) {
+	home := config.GetHomeDir()
+	for _, f := range files {
+		name, folder := attachmentLabel(filepath.Base(f.path)), attachmentLabel(shortPath(filepath.Dir(f.path), home))
+		open := func() { p.confirm(f.path) }
+		if f.isDir {
+			name += "/"
+			open = func() { p.openDir(f.path) }
+		}
+		p.list.AddItem(name+"  [::d]"+folder+"[::-]", "", 0, open)
+	}
+	count := p.list.GetItemCount()
+	switch {
+	case errors.Is(err, errNoFd):
+		p.status.SetText("Only this folder was searched: install fd to search the whole system")
+	case errors.Is(err, context.DeadlineExceeded):
+		p.status.SetText(fmt.Sprintf("%d found; the search took too long and was stopped", count))
+	case err != nil:
+		p.status.SetText("Search failed: " + attachmentLabel(err.Error()))
+	case count == 0:
+		p.status.SetText("No matching files or folders")
+	case more:
+		p.status.SetText(fmt.Sprintf("Best %d matches; type more to narrow the search", count))
+	default:
+		p.status.SetText(fmt.Sprintf("%d found   ↑/↓ to select   Enter to open", count))
+	}
+}
+
 func (p *attachmentPicker) confirm(path string) {
+	stopFileSearch()
 	name := p.chat.Name
 	if name == "" {
 		name = p.chat.Id
 	}
-	modal := tview.NewModal().SetText(attachmentLabel(filepath.Base(path)) + " → " + attachmentLabel(name)).
+	modal := tview.NewModal().SetText(attachmentLabel(filepath.Base(path)) + " → " + attachmentLabel(name) +
+		"\n\n" + attachmentLabel(shortPath(filepath.Dir(path), config.GetHomeDir()))).
 		AddButtons([]string{"Send", "Cancel"}).
 		SetDoneFunc(func(index int, _ string) {
 			closeOverlay()
