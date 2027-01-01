@@ -2,7 +2,7 @@
 
 How Cotorra is tested, and the live-account checklist that gates every release. The checklist is ROADMAP row 15 (Recurring).
 
-_Last updated: 2026-12-31T21:46:16+00:00 (v1.7.0)_
+_Last updated: 2027-01-01T22:11:44+00:00 (v1.7.1)_
 
 ## 1. Commands
 
@@ -24,11 +24,11 @@ Last verified 2026-10-31 at `v1.6.2` (`ad7df87`): build, vet and `go test -race 
 
 ## 3. Test layout
 
-**Table T1: Test files (204 top-level tests at v1.7.0)**
+**Table T1: Test files (205 top-level tests at v1.7.1)**
 
 | File | Tests | Covers |
 |---|---|---|
-| `config/settings_test.go` | 7 | Config defaults, load, XDG paths |
+| `config/settings_test.go` | 8 | Config defaults, load, XDG paths, system download folder |
 | `messages/storage_test.go` | 20 | SQLite layer, search, pagination, conversations |
 | `messages/msg_handler_test.go` | 20 | Message content extraction and handling |
 | `messages/media_test.go` | 13 | Schema migration on an old DB, media metadata round trip, sanitisation, `safeJoin`, download traversal, collision, temp cleanup, `firstURL` |
@@ -140,6 +140,7 @@ Run before every tagged release (ROADMAP row 15). Runs so far are recorded in Ta
 | 2026-10-31 | `v1.6.0-rc1` candidate at `d803e27` (local build) | Owner (QR scan, one phone delete) and Claude (headless driver) | 1; 2 (document download twice, `open`, `show`, `/url`); new checks: chat paging and `/more`, `/info` in a group, Delete for me, part-file sweep | Not run: 3 to 21 except the above. 17: no `@lid` chats arrived | Messages only to "Message yourself". Login and full sync (503 chats, 36,576 messages). A group with 2,067 messages opened with 200; three `/more` showed "Showing 800 of 2067 stored messages" and the status stayed visible. `/info` in a group answered (872 participants) without blocking. The same document downloaded twice gave one file, and `open` reused it. `show` rendered, `/url` reached the opener, no defunct processes. "Delete for me" on the phone removed the message and moved the chat preview back. Quitting during a video download left no `.part` file; a planted `.whatscli-123456.part` was removed at the next start while `.whatscli-abc.part` and `keep.part` stayed; reconnect needed no QR. Store integrity ok |
 | 2026-10-31 | `v1.6.2` release binary | Owner (daily use on own account) | Not a checklist run | Steps not tracked one by one | Owner used v1.6.2 after relinking, including the scroll bars and the chat list, and reported it works well. Recorded as feedback, not as a pass of steps 30 and 31 |
 | 2026-12-31 | v1.7.0 local build | Owner | Not a checklist run | Steps not tracked one by one | Owner tried the fixed colours and the file search and approved the release |
+| 2027-01-01 | v1.7.1 local build | Owner | Not a checklist run | Steps not tracked one by one | Owner tried the download folder fix and approved the release |
 
 ## 6. Before tagging
 

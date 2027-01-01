@@ -4,8 +4,11 @@ package config
 
 import (
 	"os"
+	"path/filepath"
 	"strings"
 	"testing"
+
+	"github.com/adrg/xdg"
 )
 
 func TestDefaults_CmdPrefix(t *testing.T) {
@@ -15,8 +18,29 @@ func TestDefaults_CmdPrefix(t *testing.T) {
 }
 
 func TestDefaults_DownloadPath(t *testing.T) {
-	if !strings.HasSuffix(Config.General.DownloadPath, "Downloads") {
-		t.Errorf("expected DownloadPath to end with 'Downloads', got %q", Config.General.DownloadPath)
+	if got := Config.General; got.DownloadPath != xdg.UserDirs.Download || got.PreviewPath != xdg.UserDirs.Download {
+		t.Errorf("default folders = %q, %q, want %q", got.DownloadPath, got.PreviewPath, xdg.UserDirs.Download)
+	}
+}
+
+func TestSystemDownloads(t *testing.T) {
+	home := t.TempDir()
+	old, system := filepath.Join(home, "Downloads"), filepath.Join(home, "Descargas")
+	for _, tt := range []struct{ name, path, system, want string }{
+		{"old default, no folder", old, system, system},
+		{"trailing slash", old + "/", system, system},
+		{"other folder is kept", filepath.Join(home, "media"), system, filepath.Join(home, "media")},
+		{"system folder unknown", old, "", old},
+	} {
+		if got := systemDownloads(tt.path, home+"/", tt.system); got != tt.want {
+			t.Errorf("%s: got %q, want %q", tt.name, got, tt.want)
+		}
+	}
+	if err := os.Mkdir(old, 0700); err != nil {
+		t.Fatal(err)
+	}
+	if got := systemDownloads(old, home, system); got != old {
+		t.Errorf("an existing ~/Downloads must be kept, got %q", got)
 	}
 }
 

@@ -5,6 +5,7 @@ package config
 import (
 	"os"
 	"os/user"
+	"path/filepath"
 
 	"github.com/adrg/xdg"
 	"gopkg.in/ini.v1"
@@ -76,8 +77,8 @@ type Colors struct {
 
 var Config = IniFile{
 	&General{
-		DownloadPath:        GetHomeDir() + "Downloads",
-		PreviewPath:         GetHomeDir() + "Downloads",
+		DownloadPath:        xdg.UserDirs.Download,
+		PreviewPath:         xdg.UserDirs.Download,
 		CmdPrefix:           "/",
 		ShowCommand:         "jp2a --color",
 		EnableNotifications: false,
@@ -137,6 +138,9 @@ func InitConfig() error {
 			cfg.ValueMapper = os.ExpandEnv
 			if section, err := cfg.GetSection("general"); err == nil {
 				section.MapTo(&Config.General)
+				general := Config.General
+				general.DownloadPath = systemDownloads(general.DownloadPath, GetHomeDir(), xdg.UserDirs.Download)
+				general.PreviewPath = systemDownloads(general.PreviewPath, GetHomeDir(), xdg.UserDirs.Download)
 			}
 			if section, err := cfg.GetSection("keymap"); err == nil {
 				section.MapTo(&Config.Keymap)
@@ -157,6 +161,20 @@ func InitConfig() error {
 		}
 	}
 	return err
+}
+
+// systemDownloads returns the folder to use for a configured path. Versions up
+// to v1.7.0 wrote ~/Downloads to new config files even where the system names
+// the folder otherwise (for example ~/Descargas). That old default is replaced
+// by the system's folder unless ~/Downloads exists; any other path is kept.
+func systemDownloads(path, home, system string) string {
+	if system == "" || filepath.Clean(path) != filepath.Join(home, "Downloads") {
+		return path
+	}
+	if _, err := os.Stat(path); !os.IsNotExist(err) {
+		return path
+	}
+	return system
 }
 
 func GetConfigFilePath() string {

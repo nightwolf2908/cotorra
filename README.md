@@ -13,7 +13,7 @@
   Read and send WhatsApp messages from a terminal, with no browser. Connects as a linked device through <a href="https://github.com/tulir/whatsmeow">whatsmeow</a> and draws its interface with <a href="https://github.com/rivo/tview">tview</a>.
 </p>
 
-_Last updated: 2026-12-31T21:46:16+00:00 (v1.7.0)_
+_Last updated: 2027-01-01T22:11:44+00:00 (v1.7.1)_
 
 ---
 
@@ -158,8 +158,8 @@ INI file, created with defaults on first run: `~/.config/whatscli/whatscli.confi
 
 | Key | Default | Description |
 |---|---|---|
-| `download_path` | `~/Downloads` | Where `d` saves attachments |
-| `preview_path` | `~/Downloads` | Where `o` and `s` save files before opening or showing them |
+| `download_path` | System download folder, for example `~/Downloads` or `~/Descargas` | Where `d` saves attachments |
+| `preview_path` | System download folder | Where `o` and `s` save files before opening or showing them |
 | `cmd_prefix` | `/` | Prefix for slash commands |
 | `show_command` | `jp2a --color` | Command that renders an image in the terminal |
 | `enable_notifications` | `false` | Desktop notifications |
@@ -428,7 +428,7 @@ make test    # go test -race ./...
 make vet     # go vet ./...
 ```
 
-204 top-level unit tests across the packages, using in-memory SQLite, a mock UI and fakes for downloads, LID mapping and group metadata. CI checks SPDX headers, then runs vet, build and `go test -race` on Go 1.26 and 1.27. Because nothing tests against real WhatsApp, a 38-step live-account checklist gates each release. Details: [TESTING.md](TESTING.md).
+205 top-level unit tests across the packages, using in-memory SQLite, a mock UI and fakes for downloads, LID mapping and group metadata. CI checks SPDX headers, then runs vet, build and `go test -race` on Go 1.26 and 1.27. Because nothing tests against real WhatsApp, a 38-step live-account checklist gates each release. Details: [TESTING.md](TESTING.md).
 
 ---
 
@@ -465,6 +465,7 @@ Short version: incoming "delete for everyone" requests are checked before they c
 
 The full backlog, with priorities and owner decisions, is in [ROADMAP.md](ROADMAP.md). Headlines (versions up to v1.6.6 are WhatsCLI releases):
 
+- Shipped in v1.7.1: attachments are saved in the download folder of the system, for example `~/Descargas`.
 - Shipped in v1.7.0, the first Cotorra release: colours that do not depend on the terminal theme, whole-system file search with `Ctrl+o`, delete chats with `/delete-chat`, paste screenshots on Linux.
 - Shipped in v1.6.0: chat paging and `/more`, non-blocking `/info`, `show` and `/url`, Delete for me, repeat downloads reuse the saved file, part-file sweep, SHA-pinned CI.
 - Shipped in v1.6.1: command drop-down on the input line, timestamped command echo, chats open at their latest message.

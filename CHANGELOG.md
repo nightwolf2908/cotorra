@@ -2,9 +2,15 @@
 
 All notable changes to this project are recorded here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions are git tags (`vX.Y.Z`).
 
-_Last updated: 2026-12-31T21:46:16+00:00 (v1.7.0)_
+_Last updated: 2027-01-01T22:11:44+00:00 (v1.7.1)_
 
 ## [Unreleased]
+
+## [1.7.1] - 2027-01-01
+
+### Fixed
+
+- Attachments are saved in the download folder of the system (for example `~/Descargas`) instead of creating `~/Downloads`. Config files that still hold the old default are handled without an edit, unless `~/Downloads` exists.
 
 ## [1.7.0] - 2026-12-31
 
